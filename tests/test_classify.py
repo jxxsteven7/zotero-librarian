@@ -128,6 +128,16 @@ class Rules(unittest.TestCase):
         b = "We train and evaluate generalist policies on household tasks."
         self.assertIn("type:benchmark", classify.suggest("A Framework for Training and Benchmarking Generalist Robots", b, b)["sure"])
 
+    def test_agentic_needs_an_llm_agent_not_an_rl_agent_or_a_vla(self):
+        a = ("We build RoboPilot, an LLM agent that calls perception, planning and control tools, including VLA policies, "
+             "verifies each step on a dual-arm robot and replans from execution feedback.")
+        sg = classify.suggest("RoboPilot: Agentic Robot Manipulation", a, a)
+        self.assertIn("method:agentic", sg["sure"]); self.assertNotIn("method:foundation-model", sg["sure"])
+        rl = ("We train a reinforcement learning agent with PPO in simulation; the agent learns in-hand reorientation on a "
+              "dexterous hand and transfers zero-shot to the real robot. Multi-agent baselines are compared.")
+        self.assertNotIn("method:agentic", classify.suggest("In-Hand Reorientation with RL", rl, rl)["sure"])
+        self.assertNotIn("method:agentic", classify.suggest("DexVLA", ABSTRACT, BODY)["sure"])
+
     def test_analysis_context_survives_the_rule_verdict(self):
         """llm.merge starts from the pre-relation context, so finish_rules() must not mutate what analyze() returned."""
         c = classify.analyze("DexVLA", ABSTRACT, BODY); before = (dict(c["fam_tags"]), dict(c["maybe"]))

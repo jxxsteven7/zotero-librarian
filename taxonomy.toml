@@ -108,7 +108,14 @@ patterns = ["foundation models?"]
 weak = ["vision[- ]language models?|\\bVLMs?\\b|large language models?|\\bLLMs?\\b|pre-?trained (backbone|encoder|representation)s?|self-supervised (pre-?training|learning)|representation learning"]
 sure = 999
 maybe = 4
-excluded_by = ["method:vla", "method:policy-learning", "method:rl", "method:teleop", "method:grasp-synthesis"]
+excluded_by = ["method:vla", "method:policy-learning", "method:rl", "method:teleop", "method:grasp-synthesis", "method:agentic"]
+
+[families.method.values.agentic]
+description = "An LLM / VLM agent drives the robot: it calls tools (perception, planning, skills, VLA policies) or writes code, verifies the result and replans from execution feedback. A VLA that only reads a language instruction is not; an LLM used once offline (labeling data, writing rewards) is not; an 'RL agent' or multi-agent RL is not."
+patterns = ["\\bagentic\\b|\\b(LLM|VLM|MLLM|coding|code)[- ](based )?agents?\\b|(large )?language[- ]model[- ](based )?agents?|code[- ]as[- ]polic(y|ies)|function[- ]calling|(calls?|invok(e|es|ing)|calling) (perception|planning|control|robot|external) tools"]
+weak = ["\\bLLM[- ]based planners?|\\b(LLM|VLM)s? as (planners?|controllers?)|closed[- ]loop replanning|replann(ing|ed|s)\\b|program synthesis|tool[- ]calling"]
+sure = 999                              # body mentions alone never assign it: "agent" is everywhere in RL papers
+maybe = 2.5
 
 [families.method.values.teleop]
 description = "Teleoperation systems and human-hand-to-robot-hand retargeting are a contribution of the paper (not merely used to collect demonstrations)."
