@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""The version rule of AGENTS.md, checked on a range of commits (CI runs it on every push / PR; run it before pushing):
+"""The commit rules of AGENTS.md, checked on a range of commits (CI runs it on every push / PR; run it before pushing):
 
     python3 tools/check_commits.py [<rev-range>]        default: origin/main..HEAD
 
 A commit that touches behaviour (zl.py, zotero_librarian/, taxonomy.toml, the skills) must be titled `vX.Y: ...`; such a
 title must come with `__version__ = "X.Y"` and a `**vX.Y**` entry in CHANGELOG.md; and only such a commit may change
-`__version__`. No commit carries agent attribution: no `Co-Authored-By` naming an agent, no `Claude-Session` / "Generated
+`__version__`. A message has at most two non-empty lines after the title (trailers count).
+No commit carries agent attribution: no `Co-Authored-By` naming an agent, no `Claude-Session` / "Generated
 with" line, no agent as author or committer. Each commit is checked against its own tree, so a push with v0.5 followed by
 v0.6 passes. Merge commits are skipped. Exit 1 with one line per violation."""
 import re, subprocess, sys
@@ -38,13 +39,21 @@ def attribution(message, who=""):
     return f"author/committer {who.strip()}" if m else None
 
 
+def body_lines(message):
+    """Non-empty lines after the title."""
+    return sum(1 for l in message.splitlines()[1:] if l.strip())
+
+
 def check(sha):
     title = git("log", "-1", "--format=%s", sha).strip()
     ver, prev = version_at(sha), version_at(sha + "^")
     m = re.match(r"v(\d+\.\d+):", title)
     problems = []
-    a = attribution(git("log", "-1", "--format=%B", sha), git("log", "-1", "--format=%an <%ae>%n%cn <%ce>", sha))
+    message = git("log", "-1", "--format=%B", sha)
+    a = attribution(message, git("log", "-1", "--format=%an <%ae>%n%cn <%ce>", sha))
     if a: problems.append(f"agent attribution: {a!r}")
+    n = body_lines(message)
+    if n > 2: problems.append(f"message body has {n} lines, at most 2")
     if m:
         want = m.group(1)
         if ver != want: problems.append(f"title says v{want} but {INIT} has __version__ = {ver!r}")

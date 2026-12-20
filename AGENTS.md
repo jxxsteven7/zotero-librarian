@@ -42,14 +42,12 @@ logs/                 audit log written by the scripts (local, not in git)
 
 ## Repository rules
 
-- English everywhere. **A commit message is one line** (imperative, what changed); a body only when the why is not obvious,
-  two lines at most. **No agent attribution in a commit**: no `Co-Authored-By` naming an agent, no `Claude-Session` or
-  "Generated with" line, no agent as author or committer — the person who made the change is the only author. Never commit
-  `.env`, `cache/`, `inbox/`, `logs/`.
+- English everywhere. A commit message is one imperative line; a body only when the why is not obvious. No agent
+  attribution: the person who made the change is the only author.
 - **Versions are mechanical**: a commit that touches behaviour (`zl.py`, `zotero_librarian/`, `taxonomy.toml`, the skills)
   is titled `vX.Y: <what changed>`, bumps `__version__` (`zotero_librarian/__init__.py`) and adds that line to
   `CHANGELOG.md` — Y +1 every time, fixes included; docs / tests / tools / CI-only commits are plain. The maintainer bumps X
-  and tags major versions. `tools/check_commits.py` enforces all of it in CI.
+  and tags major versions. `tools/check_commits.py` enforces commit rules in CI.
 - Review follows Google's *The Standard of Code Review* (https://google.github.io/eng-practices/review/reviewer/standard.html):
   approve once the change clearly improves the code's overall health, even if imperfect; facts and data over opinions; this
   file and consistency with existing code settle style; `Nit:` marks optional remarks; the maintainer breaks ties.
@@ -76,19 +74,12 @@ Four collections, no new ones, no sub-collections; finer distinctions are tags.
 - Exactly one status on the read axis (`to-read-first > to-read > skimmed > read`); new items get `to-read`; status never
   moves backwards without approval; the other status axes are the user's. Existing user-set titles, nickname brackets (`[ALOHA/ACT]`) and markers (✅ ❗) are never changed.
 
-## Titles, venues, URL — what the scripts enforce
+## Titles, venues, URL
 
-Title `[YYYY-MMDD] [Venue] Original title` (off with `[library] title_prefix = false`); the date is the day the paper first
-appeared (arXiv v1, else the preprint's v1, else online publication), never moved by acceptance or re-download, written as far
-as known (`[2008-11]`, `[1987]`). Venue = abbreviation from `taxonomy.toml`; `[arXiv]` until acceptance is found by the scripts
-(arXiv comment -> PDF first page -> Semantic Scholar -> Crossref -> project page). **Never fill a venue from memory.**
-URL = project page if one exists, else the arXiv / DOI link; the arXiv id stays in the DOI field; Short Title = nickname >
-part before the colon > title. Physical Intelligence's models are written in ASCII in titles and short titles (`pi0`, `pi0.5`,
-never the Greek π — it is not searchable; `titles.ascii_pi`). PDF file names carry no prefix (Zotero rename template;
-`tools/fix_pdf_names.js` repairs old ones). A paper indexed nowhere (project page + camera-ready PDF, no arXiv, no DOI,
-no citation meta) is still added: the local model reads title / authors / abstract / venue statement off the PDF's first
-page (`sources.meta_unindexed`), the date is the PDF file's creation date, and the report flags both — `--name`, `--date`,
-`--venue` override.
+The scripts write titles, venue, URL and short title; Zotero's rename template names PDFs (`tools/fix_pdf_names.js` fixes
+old ones). A hand fix with `zl.py set` is not checked, so keep: `[YYYY-MMDD] [Venue] Title` with the v1 date, never moved
+(`[2008-11]` when only that is known); PI models in ASCII (`pi0.5`); URL = project page, else arXiv / DOI link, the arXiv
+id in the DOI field; Short Title = nickname > part before the colon > title. **Never fill a venue from memory**.
 
 ## Workflows
 

@@ -40,6 +40,16 @@ class Version(unittest.TestCase):
 
 
 class Commits(unittest.TestCase):
+    def test_check_commits_limits_body(self):
+        """AGENTS.md: a commit message is one line, a body two lines at most."""
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("check_commits", os.path.join(config.ROOT, "tools", "check_commits.py"))
+        cc = importlib.util.module_from_spec(spec); spec.loader.exec_module(cc)
+        self.assertEqual(cc.body_lines("v0.9: add --from-file\n"), 0)
+        self.assertEqual(cc.body_lines("Fix\n\nwhy one\nwhy two\n"), 2)
+        self.assertEqual(cc.body_lines("Fix\n\na\n\nb\n"), 2)
+        self.assertEqual(cc.body_lines("Fix\n\na\nb\nSigned-off-by: J <j@x.org>\n"), 3)
+
     def test_check_commits_rejects_agent_attribution(self):
         """AGENTS.md: no agent attribution in a commit — tools/check_commits.py fails on such a line, author or committer."""
         import importlib.util
